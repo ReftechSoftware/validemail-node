@@ -1,0 +1,52 @@
+{
+  "name": "validemail",
+  "version": "0.1.0",
+  "description": "Official Node.js client for the ValidEmail email verification API",
+  "license": "MIT",
+  "homepage": "https://validemail.net/Knowledge/Api",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ReftechSoftware/validemail-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ReftechSoftware/validemail-node/issues"
+  },
+  "author": "ValidEmail <info@validemail.net>",
+  "keywords": [
+    "email",
+    "email verification",
+    "email validation",
+    "email verifier",
+    "email checker",
+    "verify email",
+    "validemail"
+  ],
+  "type": "commonjs",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.ts",
+        "default": "./index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts",
+    "index.d.mts"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

@@ -1,0 +1,135 @@
+# validemail
+
+The official Node.js client for the [ValidEmail](https://validemail.net) email verification API. It checks whether an email address can receive mail, without sending an email to it.
+
+- No dependencies
+- TypeScript types included
+- Waits for slow mail servers and rate limits for you
+
+## Install
+
+```bash
+npm install validemail
+```
+
+Needs Node.js 18 or newer. Works with `import` and `require`.
+
+## Use
+
+Create an account at [validemail.net](https://validemail.net) and copy your API key. New accounts get 10 free credits.
+
+```js
+import { ValidEmail } from 'validemail';
+
+const client = new ValidEmail(process.env.VALIDEMAIL_API_KEY);
+
+const result = await client.verify('someone@example.com');
+
+if (result.State === 'Unknown') {
+  // No final answer yet. Do not treat it as a bad address.
+} else if (result.IsValid && result.Score >= 80) {
+  // Safe to send.
+} else {
+  // Ask for another address.
+}
+```
+
+Use it on your server only. In a browser, anyone could read your API key.
+
+## Result
+
+`verify` returns the API's answer as it is:
+
+```json
+{
+  "IsValid": true,
+  "Score": 95,
+  "Email": "someone@example.com",
+  "State": "Deliverable",
+  "Reason": "ACCEPTED EMAIL",
+  "Domain": "example.com",
+  "Free": false,
+  "Role": false,
+  "Disposable": false,
+  "AcceptAll": false,
+  "Tag": false,
+  "MXRecord": "mx.example.com.",
+  "RetryAfterSeconds": null,
+  "EmailAdditionalInfo": []
+}
+```
+
+`State` is one of:
+
+- `Deliverable`: the address can receive mail.
+- `Not Deliverable`: the address cannot receive mail.
+- `Unknown`: the mail server has not given a final answer.
+
+Every field is explained in the [API documentation](https://validemail.net/Knowledge/Api).
+
+## Waiting
+
+Some mail servers do not answer at once. `verify` then waits and asks again, for up to 150 seconds in total. Asking again does not use another credit.
+
+On a sign-up form, you may not want to wait. Set the wait to 0, and accept an `Unknown` address:
+
+```js
+const result = await client.verify(email, { maxWaitSeconds: 0 });
+```
+
+A single request can still take about 10 seconds. You can also pass an `AbortSignal` as `signal`.
+
+## Credits
+
+One check costs 1 credit. Reading your balance is free:
+
+```js
+const credits = await client.getBalance();
+```
+
+## Errors
+
+Failed requests throw a `ValidEmailError` with a `code`:
+
+| Code | Meaning |
+|---|---|
+| `invalid_api_key` | The API key is not valid |
+| `no_credits` | No credits left. `error.buyUrl` holds the checkout link |
+| `account_inactive` | The account is not active |
+| `rate_limited` | Too many requests, and the allowed wait is over |
+| `timeout` | No answer within `timeoutMs` (60 seconds by default) |
+| `network_error` | ValidEmail could not be reached |
+| `api_error` | Any other answer. See `error.status` and `error.details` |
+
+```js
+import { ValidEmail, ValidEmailError } from 'validemail';
+
+try {
+  await client.verify(email);
+} catch (error) {
+  if (error instanceof ValidEmailError && error.code === 'no_credits') {
+    console.error('Buy credits:', error.buyUrl);
+  } else {
+    throw error;
+  }
+}
+```
+
+Error messages never contain your API key.
+
+## Options
+
+```js
+const client = new ValidEmail(apiKey, {
+  maxWaitSeconds: 150, // longest total wait per call; 0 never waits
+  timeoutMs: 60000, // time limit for one request
+});
+```
+
+## Support
+
+info@validemail.net
+
+## License
+
+MIT
