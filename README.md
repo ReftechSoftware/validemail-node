@@ -25,12 +25,13 @@ const client = new ValidEmail(process.env.VALIDEMAIL_API_KEY);
 
 const result = await client.verify('someone@example.com');
 
-if (result.State === 'Unknown') {
-  // No final answer yet. Do not treat it as a bad address.
+if (result.State === 'Not Deliverable') {
+  // The address cannot receive mail. Ask for another one.
 } else if (result.IsValid && result.Score >= 80) {
   // Safe to send.
 } else {
-  // Ask for another address.
+  // Not certain: no final answer yet, or a lower score, for example because
+  // the domain accepts every address. Do not treat it as a bad address.
 }
 ```
 
