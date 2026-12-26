@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { inspect } from 'node:util';
 import { test } from 'node:test';
-import { ValidEmail, ValidEmailError } from 'validemail';
+import { ValidEmail, ValidEmailError } from '@validemail/client';
 
 const KEY = 'secret+key&1';
 const good = { State: 'Deliverable', IsValid: true, Score: 95, RetryAfterSeconds: null };
@@ -151,7 +151,7 @@ test('bad input is refused before any request', async (t) => {
 });
 
 test('require and import share the same classes, and the key is not printed', () => {
-  const required = createRequire(import.meta.url)('validemail');
+  const required = createRequire(import.meta.url)('@validemail/client');
   assert.equal(required.ValidEmail, ValidEmail);
   assert.equal(required.ValidEmailError, ValidEmailError);
   assert.ok(!inspect(new ValidEmail(KEY), { depth: 9, showHidden: true }).includes('secret'));

@@ -1,4 +1,4 @@
-# validemail
+# @validemail/client
 
 The official Node.js client for the [ValidEmail](https://validemail.net) email verification API. It checks whether an email address can receive mail, without sending an email to it.
 
@@ -9,7 +9,7 @@ The official Node.js client for the [ValidEmail](https://validemail.net) email v
 ## Install
 
 ```bash
-npm install validemail
+npm install @validemail/client
 ```
 
 Needs Node.js 18 or newer. Works with `import` and `require`.
@@ -19,7 +19,7 @@ Needs Node.js 18 or newer. Works with `import` and `require`.
 Create an account at [validemail.net](https://validemail.net) and copy your API key. New accounts get 10 free credits.
 
 ```js
-import { ValidEmail } from 'validemail';
+import { ValidEmail } from '@validemail/client';
 
 const client = new ValidEmail(process.env.VALIDEMAIL_API_KEY);
 
@@ -103,7 +103,7 @@ Failed requests throw a `ValidEmailError` with a `code`:
 | `api_error` | Any other answer. See `error.status` and `error.details` |
 
 ```js
-import { ValidEmail, ValidEmailError } from 'validemail';
+import { ValidEmail, ValidEmailError } from '@validemail/client';
 
 try {
   await client.verify(email);
